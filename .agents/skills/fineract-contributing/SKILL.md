@@ -55,7 +55,7 @@ and get their approval first.
 | Gate | Rule | Source |
 | --- | --- | --- |
 | PR title | `FINERACT-NNNN: Imperative summary`, and the issue is `Open` or `In Progress` | `.github/workflows/pr-title-check.yml` |
-| Signature | Every commit is signed and GitHub shows it as "Verified". Check with `./scripts/verify-signed-commits.sh --base-ref upstream/develop --strict`; without `--strict` it succeeds even when a commit is unsigned | `.github/workflows/verify-commits.yml`, `.asf.yaml` |
+| Signature | Every commit is signed with a GPG key of the contributor and GitHub shows it as "Verified". An SSH signature fails this check, even when GitHub shows "Verified" for it. Check with `./scripts/verify-signed-commits.sh --base-ref upstream/develop --strict`; without `--strict` it succeeds even when a commit is unsigned | `.github/workflows/verify-commits.yml`, `.asf.yaml` |
 | AI use | When an AI tool helped, a trailer `Assisted-By: TOOL-MODEL-VERSION`; the person who submits answers for every line | `CONTRIBUTING.md`, "AI Policy" |
 | Quality | `./gradlew spotlessCheck checkstyleMain checkstyleTest spotbugsMain spotbugsTest rat javadoc -x buildJavaSdk`, for a changed benchmark also `checkstyleJmh` | `.github/workflows/build-quality-checks.yml` |
 | API | Fails when a published type or path changes in a breaking way, also when the change corrects a wrong type. Adding a field passes | `.github/workflows/verify-api-backward-compatibility.yml` |
