@@ -18,32 +18,36 @@
  */
 package org.apache.fineract.integrationtests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 import org.apache.fineract.client.models.TemplateCreateRequest;
+import org.apache.fineract.client.models.TemplateData;
+import org.apache.fineract.client.models.TemplateMapperData;
 import org.apache.fineract.integrationtests.client.FeignIntegrationTest;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Disabled;
+import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.Test;
 
 public class TemplateIntegrationTest extends FeignIntegrationTest {
 
-    @Disabled
     @Test
-    public void test() {
+    public void createdTemplateKeepsItsMappersAndCanBeDeleted() {
+        String templateName = Utils.uniqueRandomStringGenerator("TEMPLATE_", 6);
+        TemplateMapperData mapper = new TemplateMapperData().mapperorder(0).mapperkey("client").mappervalue("clients/{{clientId}}");
 
-        final int entriesBeforeTest = ok(() -> fineractClient().templates().retrieveAllTemplates((Integer) null, (Integer) null)).size();
+        Long id = ok(() -> fineractClient().templates().createTemplate(new TemplateCreateRequest().name(templateName).entity(0).type(0)
+                .text("Hello {{client.displayName}}").mappers(List.of(mapper)))).getResourceId();
 
-        final Long id = ok(
-                () -> fineractClient().templates().createTemplate(new TemplateCreateRequest().name("foo").text("Hello {{template}}")))
-                .getResourceId();
-
-        final String name = ok(() -> fineractClient().templates().retrieveOneTemplate(id)).getName();
-
-        Assertions.assertTrue(name.equals("foo"));
+        TemplateData template = ok(() -> fineractClient().templates().retrieveOneTemplate(id));
+        assertEquals(templateName, template.getName());
+        assertEquals("client", template.getEntity());
+        assertEquals("Document", template.getType());
+        assertEquals(List.of(mapper), template.getMappers());
 
         ok(() -> fineractClient().templates().deleteTemplate(id));
 
-        final int entriesAfterTest = ok(() -> fineractClient().templates().retrieveAllTemplates((Integer) null, (Integer) null)).size();
-
-        Assertions.assertEquals(entriesBeforeTest, entriesAfterTest);
+        assertTrue(ok(() -> fineractClient().templates().retrieveAllTemplates((Integer) null, (Integer) null)).stream()
+                .noneMatch(t -> id.equals(t.getId())));
     }
 }

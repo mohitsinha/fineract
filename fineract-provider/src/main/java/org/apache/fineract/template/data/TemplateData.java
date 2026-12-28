@@ -39,9 +39,9 @@ public final class TemplateData implements Serializable {
     private Long id;
     private String name;
     private String text;
-    @Schema(implementation = Integer.class)
+    @Schema(example = "client")
     private String entity;
-    @Schema(implementation = Integer.class)
+    @Schema(example = "Document")
     private String type;
     private List<TemplateMapperData> mappers;
 }
