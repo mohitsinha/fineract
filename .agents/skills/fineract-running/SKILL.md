@@ -42,11 +42,13 @@ flags on it are needed.
 
 ## Start a server
 
-1. Start PostgreSQL on port 5432 with a superuser `root`, password `postgres`; these are the
-   defaults of `fineract-provider/build.gradle`. For a PostgreSQL installed on the machine:
+1. Set `JAVA_HOME` to a JDK 25, then start PostgreSQL on port 5432 with a superuser `root`, password `postgres`; these are the
+   defaults of `fineract-provider/build.gradle`. For a PostgreSQL installed on the machine, create
+   the role and a database of the same name. The Gradle tasks below connect to that database, and
+   fail with `database "root" does not exist` without it:
 
    ```bash
-   sudo -u postgres psql -c "CREATE ROLE root SUPERUSER LOGIN PASSWORD 'postgres'"
+   sudo -u postgres psql -c "CREATE ROLE root SUPERUSER LOGIN PASSWORD 'postgres'" -c "CREATE DATABASE root OWNER root"
    ```
 
 2. Create the two databases. The server creates the tables when it starts.
@@ -60,8 +62,11 @@ flags on it are needed.
 
    ```bash
    ./gradlew :fineract-provider:bootJar -x test
-   SPRING_PROFILES_ACTIVE=test java -Xmx2g -jar fineract-provider/build/libs/fineract-provider-*-SNAPSHOT.jar > server.log 2>&1 &
+   SPRING_PROFILES_ACTIVE=test "$JAVA_HOME/bin/java" -Xmx2g -jar fineract-provider/build/libs/fineract-provider-*-SNAPSHOT.jar > /tmp/fineract.log 2>&1 &
+   echo $! > /tmp/fineract.pid
    ```
+
+   Stop it with `kill "$(cat /tmp/fineract.pid)"`.
 
    `./gradlew :fineract-provider:devRun` also works, but keeps the Gradle daemon in memory
    beside the server.
@@ -86,7 +91,7 @@ certificate is self-signed, hence `-k`; use it for localhost only.
 
 ```bash
 api() { curl -sk -u mifos:password -H 'Fineract-Platform-TenantId: default' \
-  -H 'Content-Type: application/json' -X "$1" "https://localhost:8443/fineract-provider/api/v1$2" ${3:+-d "$3"}; }
+  -H 'Content-Type: application/json' -w '\nHTTP %{http_code}\n' -X "$1" "https://localhost:8443/fineract-provider/api/v1$2" ${3:+-d "$3"}; }
 
 api POST /clients '{"officeId":1,"legalFormId":1,"firstname":"Ada","lastname":"Test","active":true,
   "activationDate":"01 January 2026","dateFormat":"dd MMMM yyyy","locale":"en"}'
@@ -106,7 +111,8 @@ api POST /clients '{"officeId":1,"legalFormId":1,"firstname":"Ada","lastname":"T
    api POST /businessdate '{"type":"BUSINESS_DATE","date":"10 January 2026","dateFormat":"dd MMMM yyyy","locale":"en"}'
    ```
 
-   Disable it again before you run integration tests against the same server.
+   Disable it again with `{"enabled":false}` before you run integration tests against the same
+   server.
 5. Field names are in `/fineract-provider/swagger-ui/index.html` and in
    `fineract-provider/src/main/resources/static/legacy-docs/apiLive.htm`. The code decides if
    they differ.
