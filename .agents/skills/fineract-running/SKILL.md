@@ -25,8 +25,15 @@ it; if this skill and that source disagree, the source wins. To run test suites,
 flags on it are needed.
 
 - 4 GB is enough for compiling, single test classes and `bootJar`. The whole
-  `:fineract-provider:test` needs more and otherwise ends with `Could not complete execution for
-  Gradle Test Executor`, which is not a test failure.
+  `:fineract-provider:test` can end with `Could not complete execution for Gradle Test Executor`
+  and `Java heap space`. That is not a test failure: the test process has its own limit, 2 GB in
+  `fineract-provider/build.gradle`. Raise it without editing the project, with a file `heap.gradle`
+  outside the repository and `./gradlew -I heap.gradle :fineract-provider:test`:
+
+  ```groovy
+  allprojects { tasks.withType(Test).configureEach { doFirst { maxHeapSize = '5g' } } }
+  ```
+
 - Generating the API clients (`buildJavaSdk`) needs 8 GB or more
   (`.github/scripts/gradle-memory-budget.sh`). `:integration-tests` needs those clients. Stop
   the server first, generate them once, then skip them with
