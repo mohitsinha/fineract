@@ -335,10 +335,15 @@ public class ShareAccountWritePlatformServiceJpaRepositoryImpl implements ShareA
                     journalEntryTransactions.add(transaction.getId());
                 }
             }
+            final Set<ShareAccountTransaction> pendingPurchases = account.getPendingForApprovalSharePurchaseTransactions();
+            // the approval added these shares to the total subscribed shares
+            final ShareProduct shareProduct = account.getShareProduct();
+            shareProduct.removeSubscribedShares(pendingPurchases.stream().mapToLong(ShareAccountTransaction::getTotalShares).sum());
+            this.shareProductRepository.save(shareProduct);
+
             LocalDate transactionDate = DateUtils.getBusinessLocalDate();
             this.journalEntryWritePlatformService.revertShareAccountJournalEntries(journalEntryTransactions, transactionDate);
-            journalEntryWritePlatformService.createJournalEntriesForShares(
-                    populateJournalEntries(account, account.getPendingForApprovalSharePurchaseTransactions()));
+            journalEntryWritePlatformService.createJournalEntriesForShares(populateJournalEntries(account, pendingPurchases));
             return new CommandProcessingResultBuilder() //
                     .withCommandId(jsonCommand.commandId()) //
                     .withEntityId(accountId) //
@@ -495,6 +500,11 @@ public class ShareAccountWritePlatformServiceJpaRepositoryImpl implements ShareA
                 ShareAccountTransaction transaction = (ShareAccountTransaction) changes
                         .get(ShareAccountApiConstants.requestedshares_paramname);
                 transaction = account.getShareAccountTransaction(transaction);
+                // closing redeems all shares, so remove them from total subscribed shares
+                final ShareProduct shareProduct = account.getShareProduct();
+                shareProduct.removeSubscribedShares(transaction.getTotalShares());
+                this.shareProductRepository.save(shareProduct);
+
                 Set<ShareAccountTransaction> transactions = new HashSet<>();
                 transactions.add(transaction);
                 this.journalEntryWritePlatformService.createJournalEntriesForShares(populateJournalEntries(account, transactions));
