@@ -77,3 +77,11 @@ before it starts the task:
 - [fineract-database](./.agents/skills/fineract-database/SKILL.md):
   Liquibase changelogs, schema and seed data changes, and the
   database checks in CI
+- [fineract-running](./.agents/skills/fineract-running/SKILL.md):
+  building, starting a local server and calling its API
+- [fineract-coding-patterns](./.agents/skills/fineract-coding-patterns/SKILL.md):
+  tracing a request, error types, dates, money and what a new
+  endpoint needs
+- [fineract-contributing](./.agents/skills/fineract-contributing/SKILL.md):
+  choosing a Jira issue, commits and the gates for a pull
+  request
