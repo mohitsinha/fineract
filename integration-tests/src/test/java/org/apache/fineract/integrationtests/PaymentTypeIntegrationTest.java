@@ -20,6 +20,7 @@
 package org.apache.fineract.integrationtests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -37,6 +38,7 @@ import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 public class PaymentTypeIntegrationTest extends FeignIntegrationTest {
 
@@ -125,6 +127,29 @@ public class PaymentTypeIntegrationTest extends FeignIntegrationTest {
         } finally {
             paymentTypeHelper.deletePaymentType(paymentTypeId);
         }
+    }
+
+    @Test
+    public void testInvalidPaymentTypesAreRefused() {
+        assertRefused("The parameter 'name' cannot be blank", () -> paymentTypeHelper.createPaymentType(new PaymentTypeCreateRequest()));
+        assertRefused("The parameter 'name' cannot be blank",
+                () -> paymentTypeHelper.createPaymentType(new PaymentTypeCreateRequest().name("")));
+        assertRefused("The parameter 'position' must be zero or positive", () -> paymentTypeHelper
+                .createPaymentType(new PaymentTypeCreateRequest().name(Utils.randomStringGenerator("P_T", 5)).position(-1L)));
+
+        Long paymentTypeId = createPaymentType(false);
+        try {
+            assertRefused("The parameter 'name' cannot be blank",
+                    () -> paymentTypeHelper.updatePaymentType(paymentTypeId, new PaymentTypeUpdateRequest().name("")));
+        } finally {
+            paymentTypeHelper.deletePaymentType(paymentTypeId);
+        }
+    }
+
+    private static void assertRefused(String message, Executable call) {
+        CallFailedRuntimeException exception = assertThrows(CallFailedRuntimeException.class, call);
+        assertEquals(400, exception.getStatus());
+        assertTrue(exception.getMessage().contains(message), exception.getMessage());
     }
 
     private Long createPaymentType(boolean isSystemDefined) {
