@@ -35,9 +35,11 @@ curl -sG https://issues.apache.org/jira/rest/api/2/search --data-urlencode \
 
 For each candidate, before you write code:
 
-1. Check that nobody works on it: the assignee, the last comments, and
+1. Check that nobody works on it. "Unassigned" does not mean free: most contributors cannot assign
+   an issue to themselves, so they claim it in a comment or link a pull request there. Read all
+   comments (add `comment` to `fields`), search the open pull requests for the number, and run
    `git log --oneline upstream/develop --grep=FINERACT-NNNN` for a fix that was merged while the
-   issue stayed open. Search the open pull requests on GitHub for the number too.
+   issue stayed open. If someone claimed it, choose another one.
 2. Reproduce it on current `develop` over HTTP (`fineract-running` skill). Many old issues are
    already fixed; say so on the issue instead.
 3. Prefer a small issue with one clear wrong result. An issue that needs a new API field, a new
