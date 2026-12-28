@@ -20,6 +20,7 @@
 package org.apache.fineract.integrationtests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -124,6 +125,17 @@ public class PaymentTypeIntegrationTest extends FeignIntegrationTest {
             assertEquals(2L, updated.getPosition());
             assertTrue(updated.getIsCashPayment());
             assertTrue(updated.getIsSystemDefined());
+        } finally {
+            paymentTypeHelper.deletePaymentType(paymentTypeId);
+        }
+    }
+
+    @Test
+    public void testCreateWithoutIsSystemDefinedMeansFalse() {
+        Long paymentTypeId = paymentTypeHelper
+                .createPaymentType(new PaymentTypeCreateRequest().name(Utils.randomStringGenerator("P_T", 5)).position(1L)).getResourceId();
+        try {
+            assertFalse(paymentTypeHelper.retrievePaymentType(paymentTypeId).getIsSystemDefined());
         } finally {
             paymentTypeHelper.deletePaymentType(paymentTypeId);
         }

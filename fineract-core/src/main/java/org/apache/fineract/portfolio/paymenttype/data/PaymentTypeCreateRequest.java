@@ -18,8 +18,8 @@
  */
 package org.apache.fineract.portfolio.paymenttype.data;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.io.Serial;
@@ -50,7 +50,7 @@ public class PaymentTypeCreateRequest implements Serializable {
     private String codeName;
     // @JsonProperty("system_defined") // TODO: fix this, for backwards compatibility only... leave this for Jackson
     // config
+    @Schema(description = "Omitted or null means false")
     @Builder.Default
-    @NotNull(message = "{org.apache.fineract.portfolio.is-system-defined.not-null}")
     private Boolean isSystemDefined = false;
 }
