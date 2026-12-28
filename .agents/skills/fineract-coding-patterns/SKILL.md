@@ -55,7 +55,7 @@ are in `fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exce
 | --- | --- | --- |
 | Wrong input | `PlatformApiDataValidationException`, built with `DataValidatorBuilder` | 400 |
 | Wrong input in the typed style | Jakarta annotations on the request, see below | 400 |
-| Wrong state for the command | Shares and savings: as wrong input. Loans, clients and groups: as a business rule | 400 or 403 |
+| Wrong state for the command | Not uniform, even within loans or clients: copy the guard of the nearest command | 400 or 403 |
 | A business rule forbids it | A subclass of `AbstractPlatformDomainRuleException`, or `GeneralPlatformDomainRuleException` | 403 |
 | Unknown id | A subclass of `AbstractPlatformResourceNotFoundException` | 404 |
 
