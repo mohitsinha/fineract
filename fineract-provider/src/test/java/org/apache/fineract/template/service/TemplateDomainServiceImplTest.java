@@ -114,6 +114,23 @@ class TemplateDomainServiceImplTest {
     }
 
     @Test
+    void createTemplateStoresMappers() {
+        List<TemplateMapperData> mappers = List
+                .of(TemplateMapperData.builder().mapperorder(0).mapperkey("loan").mappervalue("loans/{{loanId}}").build());
+        List<org.apache.fineract.template.domain.TemplateMapper> mappedMappers = List
+                .of(new org.apache.fineract.template.domain.TemplateMapper(0, "loan", "loans/{{loanId}}"));
+        when(templateMapperDataMapper.map(mappers)).thenReturn(mappedMappers);
+        TemplateCreateRequest request = TemplateCreateRequest.builder().name("with-mappers").entity(1).type(0).text("Hello")
+                .mappers(mappers).build();
+        ArgumentCaptor<Template> templateCaptor = ArgumentCaptor.forClass(Template.class);
+
+        service.createTemplate(request);
+
+        verify(templateRepository).saveAndFlush(templateCaptor.capture());
+        assertThat(templateCaptor.getValue().getMappers()).isEqualTo(mappedMappers);
+    }
+
+    @Test
     void createTemplateRejectsUnsupportedTypeId() {
         TemplateCreateRequest request = TemplateCreateRequest.builder().name("unsupported-template").entity(0).type(1).text("Hello")
                 .build();
