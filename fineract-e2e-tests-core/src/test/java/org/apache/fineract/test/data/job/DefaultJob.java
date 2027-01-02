@@ -35,7 +35,8 @@ public enum DefaultJob implements Job {
     POST_DIVIDENDS_FOR_SHARES("Post Dividends For Shares", "SH_PDIV"), //
     UPDATE_DEPOSIT_ACCOUNTS_MATURITY_DETAILS("Update Deposit Accounts Maturity details", "SA_MATD"), //
     UPDATE_SAVINGS_DORMANT_ACCOUNTS("Update Savings Dormant Accounts", "SA_UDOR"), //
-    UPDATE_NON_PERFORMING_ASSETS("Update Non Performing Assets", "LA_UNPA"); //
+    UPDATE_NON_PERFORMING_ASSETS("Update Non Performing Assets", "LA_UNPA"), //
+    EXECUTE_REPORT_MAILING_JOBS("Execute Report Mailing Jobs", "RMJ_EXEC"); //
 
     private final String customName;
     private final String shortName;
